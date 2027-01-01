@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEIHUA 4 Interactive Learning — 小小中文学习乐园 by LCN Palembang</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito for playful UI -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Hanzi Writer CDN for accurate Chinese stroke order animation & interactive quiz -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+  <style>
+    /* Font Families */
+    :root {
+      --font-hanzi: 'FZKai', 'FZKai-Z03', 'KaiTi', 'STKaiti', 'DFKai-SB', serif;
+      --font-ui: 'Fredoka', 'Nunito', sans-serif;
+      --font-trans: 'Times New Roman', Times, serif;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: linear-gradient(180deg, #b8f3eb 0%, #d8fbf4 50%, #e8fffa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Soft pastel cloud background pattern */
+    .sky-meadow-bg {
+      background: linear-gradient(180deg, #87cefa 0%, #c8f1ff 55%, #b6f09c 55%, #8ce076 100%);
+      border: 3px solid #ffffff;
+    }
+
+    /* Candy-style ribbon buttons (Image 2) */
+    .candy-pill-yellow {
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      border: 3px solid #fff9db;
+      box-shadow: 0 5px 0 #c97a00, 0 8px 16px rgba(0,0,0,0.12);
+    }
+    .candy-pill-orange {
+      background: linear-gradient(180deg, #ffa94d 0%, #f76707 100%);
+      border: 3px solid #fff4e6;
+      box-shadow: 0 5px 0 #c24d00, 0 8px 16px rgba(0,0,0,0.12);
+    }
+
+    /* Gentle shake animation for wrong answers */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* Bounce pop for tiles */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    .font-hanzi {
+      font-family: var(--font-hanzi);
+      font-weight: 700;
+    }
+
+    .font-trans {
+      font-family: var(--font-trans);
+    }
+
+    .font-pinyin {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Welcome Screen Animations */
+    @keyframes gentleZoom {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-gentle-zoom {
+      animation: gentleZoom 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .star-twinkle {
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Candy-style Buttons inspired by reference image */
+    .btn-candy {
+      border-radius: 9999px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15), inset 0 3px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.12s ease;
+    }
+    .btn-candy:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    /* Mi-Zi-Ge Grid for Hanzi Writing */
+    .mizige-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, transparent 49.5%, rgba(249, 115, 22, 0.35) 49.5%, rgba(249, 115, 22, 0.35) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(249, 115, 22, 0.35) 49.5%, rgba(249, 115, 22, 0.35) 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.6%, rgba(249, 115, 22, 0.2) 49.6%, rgba(249, 115, 22, 0.2) 50.4%, transparent 50.4%),
+        linear-gradient(-45deg, transparent 49.6%, rgba(249, 115, 22, 0.2) 49.6%, rgba(249, 115, 22, 0.2) 50.4%, transparent 50.4%);
+    }
+
+    /* Confetti animation */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.5s linear forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Drag active styling */
+    .drag-selected {
+      outline: 4px solid #f59e0b;
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- ==================== WELCOME SCREEN ==================== -->
+  <div id="welcome-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-hidden"
+       style="background: linear-gradient(160deg, #a7f3d0 0%, #bae6fd 50%, #fef08a 100%);">
+    <!-- Floating Decorations -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <span class="absolute top-6 left-8 text-5xl animate-float" style="animation-delay:0s;">☁️</span>
+      <span class="absolute top-12 right-12 text-5xl animate-float" style="animation-delay:1s;">☁️</span>
+      <span class="absolute bottom-20 left-10 text-5xl animate-float" style="animation-delay:0.5s;">🏮</span>
+      <span class="absolute bottom-24 right-10 text-5xl animate-float" style="animation-delay:1.5s;">🏮</span>
+      <span class="absolute top-1/4 left-16 text-4xl animate-float" style="animation-delay:0.8s;">📚</span>
+      <span class="absolute top-1/3 right-16 text-4xl animate-float" style="animation-delay:1.2s;">✏️</span>
+      <span class="absolute top-16 left-1/3 text-3xl star-twinkle">⭐</span>
+      <span class="absolute top-28 right-1/3 text-2xl star-twinkle" style="animation-delay:0.6s;">✨</span>
+      <span class="absolute bottom-32 left-1/4 text-3xl star-twinkle" style="animation-delay:1.1s;">🌟</span>
+      <span class="absolute bottom-28 right-1/4 text-2xl star-twinkle" style="animation-delay:0.4s;">✨</span>
+      <!-- Floating Hanzi Decorations -->
+      <span class="font-hanzi absolute top-1/2 left-6 text-6xl text-emerald-500/20 select-none">学</span>
+      <span class="font-hanzi absolute top-1/2 right-6 text-6xl text-sky-500/20 select-none">中</span>
+      <span class="font-hanzi absolute bottom-10 left-1/2 text-6xl text-amber-500/20 select-none">文</span>
+    </div>
+
+    <!-- Main Welcome Card -->
+    <div class="relative z-10 max-w-2xl w-full bg-white/85 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 shadow-2xl border-4 border-white text-center">
+      <!-- Cute Lion Mascot SVG inspired by reference image -->
+      <div class="mx-auto mb-3 w-28 h-28 flex items-center justify-center rounded-full bg-gradient-to-br from-amber-200 to-orange-300 border-4 border-white shadow-lg animate-float">
+        <span class="text-6xl select-none">🦁</span>
+      </div>
+      <div class="inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm mb-2">
+        小小中文学习乐园 • Taman Belajar Bahasa Mandarin
+      </div>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-sky-700 animate-gentle-zoom leading-tight">
+        Selamat belajar MEIHUA 4
+      </h1>
+      <p class="text-lg md:text-xl font-bold text-amber-600 mt-1 mb-6">
+        by lcnpalembang
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-3 mb-7">
+        <span class="px-3 py-1.5 rounded-2xl bg-yellow-100 text-yellow-800 font-bold text-sm">📘 10 Unit Lengkap</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-pink-100 text-pink-800 font-bold text-sm">🃏 Flashcard 3D</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-sky-100 text-sky-800 font-bold text-sm">✍️ Writing Hanzi</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-purple-100 text-purple-800 font-bold text-sm">🎮 Kuis & Game</span>
+      </div>
+
+      <button id="btn-start-learning" onclick="startApp()"
+              class="btn-candy bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 text-white font-bold text-xl md:text-2xl px-10 py-4 hover:brightness-105 cursor-pointer">
+        🚀 MULAI BELAJAR
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen">
+    <!-- Top Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 shadow-sm border-b-2 border-sky-100">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-sky-100 text-sky-700 font-bold text-xl">☰</button>
+        <div>
+          <div class="font-bold text-sky-700 leading-none">LCN PALEMBANG</div>
+          <div class="text-xs text-emerald-600 font-semibold">MEIHUA 4 • 小小中文学习乐园</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-bold text-sm">⭐ <span id="mobile-stars">0</span></span>
+      </div>
+    </header>
+
+    <div class="flex-1 flex relative">
+      <!-- Backdrop for mobile sidebar -->
+      <div id="sidebar-backdrop" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/30 z-30 lg:hidden"></div>
+
+      <!-- ==================== LEFT SIDEBAR ==================== -->
+      <aside id="sidebar"
+             class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white/95 backdrop-blur-md border-r-2 border-sky-100 shadow-lg flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+        <!-- Brand Header -->
+        <div class="p-4 border-b-2 border-sky-50 bg-gradient-to-r from-emerald-50 to-sky-50 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow">🦁</div>
+            <div>
+              <h2 class="font-bold text-sky-800 text-base leading-tight">LCN PALEMBANG</h2>
+              <p class="text-[11px] font-bold text-emerald-600">MEIHUA 4 小小中文乐园</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+        </div>
+
+        <!-- Audio Quick Controls -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 text-xs">
+          <button id="btn-sound-toggle" onclick="toggleSound()" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold cursor-pointer">
+            🔊 Suara ON
+          </button>
+          <select id="speech-rate" onchange="updateSpeechRate(this.value)" class="rounded-lg border border-slate-200 bg-white px-2 py-1 font-bold text-slate-600">
+            <option value="0.9">Normal</option>
+            <option value="0.6">Lambat</option>
+          </select>
+        </div>
+
+        <!-- Nav Scroll Area -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-2">
+          <!-- Dashboard Button -->
+          <button onclick="showDashboard()" id="nav-dashboard"
+                  class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left bg-gradient-to-r from-sky-400 to-blue-500 text-white shadow cursor-pointer">
+            <span class="text-xl">🏠</span>
+            <span>Dashboard Utama</span>
+          </button>
+
+          <!-- Overall Progress Box -->
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="flex justify-between items-center text-xs font-bold text-amber-800 mb-1">
+              <span>Progress Belajar</span>
+              <span id="sidebar-progress-pct">0%</span>
+            </div>
+            <div class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-amber-200">
+              <div id="sidebar-progress-bar" class="bg-gradient-to-r from-emerald-400 to-sky-500 h-2.5 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex justify-between items-center text-[11px] font-bold text-amber-700 mt-1.5">
+              <span>⭐ <span id="sidebar-stars">0</span> Bintang</span>
+              <span id="sidebar-mastered">0/0 Hafal</span>
+            </div>
+          </div>
+
+          <div class="pt-2 pb-1 px-2 text-xs font-bold text-slate-400 uppercase tracking-wider">Daftar Unit 1 – 10</div>
+
+          <!-- Dynamic Unit Accordion Buttons -->
+          <div id="unit-nav-list" class="space-y-1.5"></div>
+        </nav>
+
+        <!-- Reset Button -->
+        <div class="p-3 border-t border-slate-100">
+          <button onclick="openResetModal()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition cursor-pointer">
+            🗑️ Reset Progress Belajar
+          </button>
+        </div>
+      </aside>
+
+      <!-- ==================== MAIN CONTENT AREA ==================== -->
+      <main class="flex-1 flex flex-col min-w-0">
+        <div id="main-content" class="flex-1 p-4 md:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          <!-- Dynamic Content Rendered Here -->
+        </div>
+
+        <!-- Permanent Footer -->
+        <footer class="mt-auto bg-white/80 backdrop-blur-sm border-t-2 border-sky-100 py-3 px-4 text-center text-xs sm:text-sm font-bold text-slate-600">
+          Copyright©lcnpalembang-0899 4477 998 Allright Reserverd
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL (NO alert/confirm) ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-sky-100 text-center animate-fade-in">
+      <div id="modal-icon" class="text-5xl mb-2">⚠️</div>
+      <h3 id="modal-title" class="text-xl font-bold text-slate-800 mb-2">Konfirmasi</h3>
+      <p id="modal-message" class="text-slate-600 text-sm mb-5"></p>
+      <div id="modal-actions" class="flex justify-center gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-16 right-4 z-50 px-5 py-3 rounded-2xl bg-slate-800 text-white font-bold text-sm shadow-xl animate-fade-in"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UNITS METADATA & COMPLETE MEIHUA 4 VOCABULARY DATABASE (UNIT 1 - 10)
+    // =========================================================================
+    const UNITS_META = [
+      { unit: 1, lesson: '第一课', title: '这件衣服太大了', color: 'from-sky-400 to-blue-500', badge: 'bg-sky-100 text-sky-700' },
+      { unit: 2, lesson: '第二课', title: '您能教我数学吗？', color: 'from-amber-400 to-orange-500', badge: 'bg-amber-100 text-amber-700' },
+      { unit: 3, lesson: '第三课', title: '谁把桌子的牛奶喝了', color: 'from-emerald-400 to-teal-500', badge: 'bg-emerald-100 text-emerald-700' },
+      { unit: 4, lesson: '第四课', title: '外面在刮风呢', color: 'from-pink-400 to-rose-500', badge: 'bg-pink-100 text-pink-700' },
+      { unit: 5, lesson: '第五课', title: '桌子上的蛋糕少了一块', color: 'from-purple-400 to-indigo-500', badge: 'bg-purple-100 text-purple-700' },
+      { unit: 6, lesson: '第六课', title: '巴厘岛怎么去最好呢？', color: 'from-cyan-400 to-sky-500', badge: 'bg-cyan-100 text-cyan-700' },
+      { unit: 7, lesson: '第七课', title: '合唱比赛', color: 'from-orange-400 to-amber-500', badge: 'bg-orange-100 text-orange-700' },
+      { unit: 8, lesson: '第八课', title: '过了十五分钟', color: 'from-lime-500 to-emerald-500', badge: 'bg-lime-100 text-lime-700' },
+      { unit: 9, lesson: '第九课', title: '你吃过烤鸭吗？', color: 'from-fuchsia-400 to-pink-500', badge: 'bg-fuchsia-100 text-fuchsia-700' },
+      { unit: 10, lesson: '第十课', title: '去火车站接爷爷', color: 'from-indigo-400 to-blue-500', badge: 'bg-indigo-100 text-indigo-700' },
+    ];
+
+    const RAW_VOCAB = [
+      // UNIT 1
+      [1,'这件衣服太大了','件','jiàn','measure word','kata penggolong'],
+      [1,'这件衣服太大了','太','tài','too','terlalu'],
+      [1,'这件衣服太大了','合适','héshì','suitable','cocok'],
+      [1,'这件衣服太大了','想','xiǎng','think, want','berpikir, ingin'],
+      [1,'这件衣服太大了','买','mǎi','buy','membeli'],
+      [1,'这件衣服太大了','试','shì','try','mencoba'],
+      [1,'这件衣服太大了','裤子','kùzi','trousers','celana'],
+      [1,'这件衣服太大了','裙子','qúnzi','skirt','rok'],
+      [1,'这件衣服太大了','怎么样','zěnmeyàng','how','bagaimana'],
+      [1,'这件衣服太大了','好看','hǎokàn','good-looking','bagus'],
+      [1,'这件衣服太大了','漂亮','piàoliang','beautiful','cantik, indah, bagus'],
+      [1,'这件衣服太大了','双','shuāng','pair, measure word','pasang, kata penggolong'],
+      [1,'这件衣服太大了','鞋','xié','shoes','sepatu'],
+      // UNIT 2
+      [2,'您能教我数学吗？','忙','máng','busy','sibuk'],
+      [2,'您能教我数学吗？','能','néng','can, be able to','dapat, mampu'],
+      [2,'您能教我数学吗？','教','jiào','teach','mengajar'],
+      [2,'您能教我数学吗？','课','kè','lesson','pelajaran'],
+      [2,'您能教我数学吗？','难','nán','difficult','susah'],
+      [2,'您能教我数学吗？','还','hái','still','masih'],
+      [2,'您能教我数学吗？','懂','dǒng','understand','mengerti'],
+      [2,'您能教我数学吗？','现在','xiànzài','now','sekarang'],
+      [2,'您能教我数学吗？','喂','wèi','hello','halo, hai'],
+      [2,'您能教我数学吗？','生病','shēngbìng','be sick','sakit'],
+      [2,'您能教我数学吗？','马上','mǎshàng','immediately','segera'],
+      [2,'您能教我数学吗？','帮助','bāngzhù','help','membantu'],
+      [2,'您能教我数学吗？','别人','biérén','other people','orang lain'],
+      // UNIT 3
+      [3,'谁把桌子的牛奶喝了','把','bǎ','disposal marker','kata perangkai'],
+      [3,'谁把桌子的牛奶喝了','但是','dànshì','but','tetapi'],
+      [3,'谁把桌子的牛奶喝了','足球','zúqiú','soccer, football','sepak bola'],
+      [3,'谁把桌子的牛奶喝了','踢足球','tī zúqiú','play soccer','main sepak bola'],
+      [3,'谁把桌子的牛奶喝了','电影','diànyǐng','movie','film'],
+      [3,'谁把桌子的牛奶喝了','感冒','gǎnmào','catch a cold','masuk angin'],
+      [3,'谁把桌子的牛奶喝了','电视','diànshì','television','televisi'],
+      // UNIT 4
+      [4,'外面在刮风呢','外面','wàimiàn','outside','luar, sebelah luar'],
+      [4,'外面在刮风呢','在','zài','be doing, at','sedang, di'],
+      [4,'外面在刮风呢','风','fēng','wind','angin'],
+      [4,'外面在刮风呢','刮风','guāfēng','windy, blow wind','berangin'],
+      [4,'外面在刮风呢','别','bié',"don't",'jangan'],
+      [4,'外面在刮风呢','开','kāi','open','buka, membuka'],
+      [4,'外面在刮风呢','不要','búyào',"don't",'jangan'],
+      [4,'外面在刮风呢','大声','dàshēng','loudly','suara keras'],
+      [4,'外面在刮风呢','东西','dōngxi','thing','barang, benda, sesuatu'],
+      [4,'外面在刮风呢','出去','chūqù','go out','keluar'],
+      [4,'外面在刮风呢','丢','diū','lose','hilang'],
+      [4,'外面在刮风呢','着急','zháojí','anxious, worried','gelisah, cemas, khawatir'],
+      [4,'外面在刮风呢','找','zhǎo','look for','mencari'],
+      // UNIT 5
+      [5,'桌子上的蛋糕少了一块','同学','tóngxué','classmate','teman sekolah'],
+      [5,'桌子上的蛋糕少了一块','块','kuài','measure word','kata penggolong'],
+      [5,'桌子上的蛋糕少了一块','蛋糕','dàngāo','cake','kue bolu, tart'],
+      [5,'桌子上的蛋糕少了一块','放','fàng','put, place','meletakkan'],
+      [5,'桌子上的蛋糕少了一块','时候','shíhou','time, moment','waktu'],
+      [5,'桌子上的蛋糕少了一块','对','duì','toward, to','terhadap'],
+      [5,'桌子上的蛋糕少了一块','少','shǎo','few, less','sedikit, kurang'],
+      [5,'桌子上的蛋糕少了一块','拿','ná','take, hold','mengambil'],
+      [5,'桌子上的蛋糕少了一块','根','gēn','measure word','kata penggolong'],
+      [5,'桌子上的蛋糕少了一块','所以','suǒyǐ','so, therefore','maka, oleh karena itu'],
+      [5,'桌子上的蛋糕少了一块','一定','yídìng','certainly','pasti'],
+      [5,'桌子上的蛋糕少了一块','走','zǒu','walk, leave','berjalan'],
+      [5,'桌子上的蛋糕少了一块','到','dào','arrive, reach','sampai, tiba, ke'],
+      // UNIT 6
+      [6,'巴厘岛怎么去最好呢？','巴厘岛','Bālídǎo','Bali Island','Pulau Bali'],
+      [6,'巴厘岛怎么去最好呢？','旅游','lǚyóu','travel, tourism','wisata, tur'],
+      [6,'巴厘岛怎么去最好呢？','最','zuì','most','paling'],
+      [6,'巴厘岛怎么去最好呢？','可以','kěyǐ','can, may','boleh, bisa'],
+      [6,'巴厘岛怎么去最好呢？','慢','màn','slow','perlahan, lambat'],
+      [6,'巴厘岛怎么去最好呢？','快','kuài','fast','cepat'],
+      [6,'巴厘岛怎么去最好呢？','汽车','qìchē','car','mobil'],
+      [6,'巴厘岛怎么去最好呢？','远','yuǎn','far','jauh'],
+      [6,'巴厘岛怎么去最好呢？','累','lèi','tired','lelah'],
+      [6,'巴厘岛怎么去最好呢？','火车','huǒchē','train','kereta api'],
+      [6,'巴厘岛怎么去最好呢？','开','kāi','drive, operate','menjalankan, berangkat'],
+      [6,'巴厘岛怎么去最好呢？','应该','yīnggāi','should','harus, seharusnya'],
+      [6,'巴厘岛怎么去最好呢？','转','zhuǎn','turn, change','mengubah, beralih'],
+      [6,'巴厘岛怎么去最好呢？','渡轮','dùlún','ferry','kapal feri'],
+      [6,'巴厘岛怎么去最好呢？','飞机','fēijī','airplane','pesawat terbang'],
+      [6,'巴厘岛怎么去最好呢？','同意','tóngyì','agree','setuju'],
+      // UNIT 7
+      [7,'合唱比赛','合唱','héchàng','chorus, choir','paduan suara'],
+      [7,'合唱比赛','团','tuán','group','kelompok'],
+      [7,'合唱比赛','比赛','bǐsài','competition','perlombaan'],
+      [7,'合唱比赛','开始','kāishǐ','begin, start','mulai'],
+      [7,'合唱比赛','第','dì','ordinal prefix','ke..., urutan'],
+      [7,'合唱比赛','出场','chūchǎng','appear on stage','tampil'],
+      [7,'合唱比赛','年级','niánjí','grade','kelas, tingkat'],
+      [7,'合唱比赛','参加','cānjiā','participate','ikut serta'],
+      [7,'合唱比赛','男','nán','male','laki-laki'],
+      [7,'合唱比赛','女','nǚ','female','perempuan'],
+      [7,'合唱比赛','上台','shàngtái','go on stage','naik ke panggung'],
+      [7,'合唱比赛','得','de','structural particle','partikel'],
+      [7,'合唱比赛','希望','xīwàng','hope','berharap, harapan'],
+      [7,'合唱比赛','赢','yíng','win','menang'],
+      // UNIT 8
+      [8,'过了十五分钟','借','jiè','borrow','meminjam'],
+      [8,'过了十五分钟','电脑','diànnǎo','computer','komputer'],
+      [8,'过了十五分钟','汉语','Hànyǔ','Chinese language','bahasa Mandarin'],
+      [8,'过了十五分钟','过','guò','pass, experience marker','lewat'],
+      [8,'过了十五分钟','分钟','fēnzhōng','minute','menit'],
+      [8,'过了十五分钟','完','wán','finish','selesai, habis'],
+      [8,'过了十五分钟','小时','xiǎoshí','hour','jam'],
+      [8,'过了十五分钟','休息','xiūxi','rest','istirahat'],
+      [8,'过了十五分钟','用','yòng','use','menggunakan'],
+      [8,'过了十五分钟','时间','shíjiān','time','waktu'],
+      [8,'过了十五分钟','每','měi','every','setiap'],
+      [8,'过了十五分钟','次','cì','time, occurrence','kali, kata penggolong'],
+      // UNIT 9
+      [9,'你吃过烤鸭吗？','过','guò','experience marker','pernah'],
+      [9,'你吃过烤鸭吗？','北京','Běijīng','Beijing','Beijing'],
+      [9,'你吃过烤鸭吗？','烤鸭','kǎoyā','roast duck','bebek panggang'],
+      [9,'你吃过烤鸭吗？','听说','tīngshuō','hear that','kata orang, konon, mendengar'],
+      [9,'你吃过烤鸭吗？','见','jiàn','see, meet','bertemu, melihat'],
+      [9,'你吃过烤鸭吗？','外星人','wàixīngrén','alien','manusia planet, alien'],
+      [9,'你吃过烤鸭吗？','长','cháng','long, grow','tumbuh, tampang'],
+      [9,'你吃过烤鸭吗？','一样','yíyàng','same, alike','sama'],
+      [9,'你吃过烤鸭吗？','当','dāng','when, act as','ketika'],
+      [9,'你吃过烤鸭吗？','聊天儿','liáotiānr','chat','mengobrol'],
+      [9,'你吃过烤鸭吗？','突然','tūrán','suddenly','tiba-tiba'],
+      [9,'你吃过烤鸭吗？','张开','zhāngkāi','open, spread','membuka'],
+      [9,'你吃过烤鸭吗？','做梦','zuòmèng','dream','bermimpi'],
+      // UNIT 10
+      [10,'去火车站接爷爷','住','zhù','live, reside','tinggal'],
+      [10,'去火车站接爷爷','火车站','huǒchēzhàn','railway station','stasiun kereta api'],
+      [10,'去火车站接爷爷','接','jiē','pick up, meet','menjemput'],
+      [10,'去火车站接爷爷','前（面）','qián (miàn)','front, in front','di depan'],
+      [10,'去火车站接爷爷','周围','zhōuwéi','surroundings','sekeliling, sekitar'],
+      [10,'去火车站接爷爷','左（边）','zuǒ (biān)','left side','sebelah kiri'],
+      [10,'去火车站接爷爷','果汁','guǒzhī','fruit juice','jus buah'],
+      [10,'去火车站接爷爷','店','diàn','shop, store','toko'],
+      [10,'去火车站接爷爷','右（边）','yòu (biān)','right side','sebelah kanan'],
+      [10,'去火车站接爷爷','后（面）','hòu (miàn)','behind, back','di belakang'],
+      [10,'去火车站接爷爷','咖啡厅','kāfēitīng','coffee shop','kafe'],
+    ];
+
+    const VOCAB_DB = RAW_VOCAB.map((r, i) => ({
+      id: `u${r[0]}_${i}`,
+      unit: r[0],
+      lessonTitle: r[1],
+      hanzi: r[2],
+      pinyin: r[3],
+      english: r[4],
+      indonesia: r[5],
+    }));
+
+    // =========================================================================
+    // 2. SENTENCE COMPLETION & RADICAL DATA
+    // =========================================================================
+    const SENTENCE_DATA = {
+      1: [
+        { q: '我想买一条 ______。', blank: '裤子', options: ['裤子', '买', '试', '双'] },
+        { q: '这件裙子很 ______！', blank: '漂亮', options: ['漂亮', '买', '试', '双'] },
+      ],
+      2: [
+        { q: '您能 ______ 我数学吗？', blank: '教', options: ['教', '难', '忙', '课'] },
+        { q: '他 ______ 了，要去休息。', blank: '生病', options: ['生病', '现在', '马上', '别人'] },
+      ],
+      3: [
+        { q: '弟弟在外面 ______。', blank: '踢足球', options: ['踢足球', '电视', '电影', '但是'] },
+        { q: '我们一起去看 ______ 吧！', blank: '电影', options: ['电影', '感冒', '把', '但是'] },
+      ],
+      4: [
+        { q: '外面在 ______ 呢，别出去。', blank: '刮风', options: ['刮风', '大声', '东西', '找'] },
+        { q: '我的书 ______ 了，我在找。', blank: '丢', options: ['丢', '开', '风', '别'] },
+      ],
+      5: [
+        { q: '桌子上的 ______ 少了一块。', blank: '蛋糕', options: ['蛋糕', '同学', '所以', '少'] },
+        { q: '请把书 ______ 在桌子上。', blank: '放', options: ['放', '走', '到', '根'] },
+      ],
+      6: [
+        { q: '我们坐 ______ 去巴厘岛。', blank: '飞机', options: ['飞机', '累', '慢', '远'] },
+        { q: '你 ______ 去旅游吗？', blank: '同意', options: ['同意', '汽车', '火车', '最'] },
+      ],
+      7: [
+        { q: '明天有合唱 ______。', blank: '比赛', options: ['比赛', '男', '女', '第'] },
+        { q: '我 ______ 我们能赢！', blank: '希望', options: ['希望', '开始', '参加', '团'] },
+      ],
+      8: [
+        { q: '我可以 ______ 你的电脑吗？', blank: '借', options: ['借', '完', '每', '次'] },
+        { q: '学习一个 ______ 后要休息。', blank: '小时', options: ['小时', '汉语', '过', '用'] },
+      ],
+      9: [
+        { q: '你吃过北京 ______ 吗？', blank: '烤鸭', options: ['烤鸭', '做梦', '突然', '当'] },
+        { q: '我 ______ 他去北京了。', blank: '听说', options: ['听说', '一样', '长', '见'] },
+      ],
+      10: [
+        { q: '我去 ______ 接爷爷。', blank: '火车站', options: ['火车站', '果汁', '住', '店'] },
+        { q: '学校 ______ 有一个咖啡厅。', blank: '前（面）', options: ['前（面）', '接', '住', '店'] },
+      ],
+    };
+
+    const RADICAL_DATA = {
+      1: [
+        { char: '裤', parts: ['衤', '库'], radical: '衤', name: '衣字旁 (Pakaian)', desc: 'Berkaitan dengan pakaian seperti celana (裤).' },
+        { char: '裙', parts: ['衤', '君'], radical: '衤', name: '衣字旁 (Pakaian)', desc: 'Berkaitan dengan pakaian seperti rok (裙).' },
+        { char: '鞋', parts: ['革', '圭'], radical: '革', name: '革字旁 (Kulit)', desc: 'Sepatu (鞋) sering dibuat dari kulit (革).' },
+      ],
+      2: [
+        { char: '忙', parts: ['忄', '亡'], radical: '忄', name: '竖心旁 (Hati)', desc: 'Berkaitan dengan perasaan/pikiran.' },
+        { char: '懂', parts: ['忄', '董'], radical: '忄', name: '竖心旁 (Hati)', desc: 'Mengerti (懂) berasal dari pikiran dan hati.' },
+        { char: '课', parts: ['讠', '果'], radical: '讠', name: '言字旁 (Bicara)', desc: 'Pelajaran (课) melibatkan bicara dan membaca.' },
+      ],
+      3: [
+        { char: '把', parts: ['扌', '巴'], radical: '扌', name: '提手旁 (Tangan)', desc: 'Berkaitan dengan gerakan tangan.' },
+        { char: '踢', parts: ['足', '易'], radical: '足', name: '足字旁 (Kaki)', desc: 'Menendang (踢) menggunakan kaki (足).' },
+      ],
+      4: [
+        { char: '找', parts: ['扌', '戈'], radical: '扌', name: '提手旁 (Tangan)', desc: 'Mencari (找) sering melibatkan tangan.' },
+        { char: '刮', parts: ['舌', '刂'], radical: '刂', name: '立刀旁 (Pisau)', desc: 'Bentuk tepi tajam pada karakter 刮.' },
+      ],
+      5: [
+        { char: '拿', parts: ['合', '手'], radical: '手', name: '手 (Tangan)', desc: 'Mengambil (拿) dilakukan dengan tangan.' },
+        { char: '块', parts: ['土', '夬'], radical: '土', name: '提土旁 (Tanah)', desc: 'Komponen tanah di sebelah kiri karakter 块.' },
+      ],
+      6: [
+        { char: '汽', parts: ['氵', '气'], radical: '氵', name: '三点水 (Air)', desc: 'Berkaitan dengan air/uap.' },
+        { char: '远', parts: ['辶', '元'], radical: '辶', name: '走之底 (Jalan)', desc: 'Berkaitan dengan jarak dan perjalanan.' },
+      ],
+      7: [
+        { char: '唱', parts: ['口', '昌'], radical: '口', name: '口字旁 (Mulut)', desc: 'Bernyanyi (唱) menggunakan mulut (口).' },
+        { char: '始', parts: ['女', '台'], radical: '女', name: '女字旁 (Perempuan)', desc: 'Komponen radikal 女 di sebelah kiri.' },
+      ],
+      8: [
+        { char: '借', parts: ['亻', '昔'], radical: '亻', name: '单人旁 (Orang)', desc: 'Meminjam (借) melibatkan orang.' },
+        { char: '休', parts: ['亻', '木'], radical: '亻', name: '单人旁 (Orang)', desc: 'Orang (亻) bersandar di pohon (木) = istirahat (休).' },
+      ],
+      9: [
+        { char: '烤', parts: ['火', '考'], radical: '火', name: '火字旁 (Api)', desc: 'Memanggang (烤) membutuhkan api (火).' },
+        { char: '聊', parts: ['耳', '卯'], radical: '耳', name: '耳字旁 (Telinga)', desc: 'Mengobrol (聊) melibatkan mendengar (耳).' },
+      ],
+      10: [
+        { char: '住', parts: ['亻', '主'], radical: '亻', name: '单人旁 (Orang)', desc: 'Tinggal (住) berkaitan dengan manusia.' },
+        { char: '汁', parts: ['氵', '十'], radical: '氵', name: '三点水 (Air)', desc: 'Jus (汁) adalah minuman berair.' },
+      ],
+    };
+
+    // =========================================================================
+    // 3. APP STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'MEIHUA4_LCN_STATE_V1';
+    let state = {
+      mastered: {},     // { vocabId: true }
+      quizScores: {},   // { unitNum: pct }
+      stars: 0,
+      soundOn: true,
+      speechRate: 0.9,
+      activeUnit: null,
+      activeFeature: null,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+      updateSidebarStats();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mastered: state.mastered,
+          quizScores: state.quizScores,
+          stars: state.stars,
+          soundOn: state.soundOn,
+          speechRate: state.speechRate,
+        }));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+      updateSidebarStats();
+    }
+
+    function updateSidebarStats() {
+      const total = VOCAB_DB.length;
+      const done = Object.values(state.mastered).filter(Boolean).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const elPct = document.getElementById('sidebar-progress-pct');
+      const elBar = document.getElementById('sidebar-progress-bar');
+      const elStars = document.getElementById('sidebar-stars');
+      const elMobStars = document.getElementById('mobile-stars');
+      const elMastered = document.getElementById('sidebar-mastered');
+
+      if (elPct) elPct.textContent = pct + '%';
+      if (elBar) elBar.style.width = pct + '%';
+      if (elStars) elStars.textContent = state.stars;
+      if (elMobStars) elMobStars.textContent = state.stars;
+      if (elMastered) elMastered.textContent = `${done}/${total} Hafal`;
+    }
+
+    // =========================================================================
+    // 4. AUDIO, TOAST & CONFETTI HELPERS
+    // =========================================================================
+    function speakMandarin(text) {
+      if (!state.soundOn) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung suara otomatis.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = state.speechRate || 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, ctx.currentTime);
+          osc.frequency.setValueAtTime(220, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.28);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) btn.textContent = state.soundOn ? '🔊 Suara ON' : '🔇 Suara OFF';
+      saveState();
+    }
+
+    function updateSpeechRate(val) {
+      state.speechRate = parseFloat(val) || 0.9;
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#34d399', '#38bdf8', '#f472b6', '#a78bfa', '#fb923c'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.width = '10px';
+        piece.style.height = '10px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3300);
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, SIDEBAR & APP START
+    // =========================================================================
+    function startApp() {
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderUnitNavList();
+      showDashboard();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    function closeSidebarMobile() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+    }
+
+    const FEATURE_MENU = [
+      ['vocab', '1. Daftar Kosakata', '📖'],
+      ['flashcard', '2. Flashcard', '🃏'],
+      ['writing', '3. Writing Hanzi', '✍️'],
+      ['quiz', '4. Kuis Kosakata', '🎯'],
+      ['sentence', '5. Melengkapi Kalimat', '🧩'],
+      ['radical', '6. Radical', '🔍'],
+      ['match', '7. Pasang Kata', '🔗'],
+    ];
+
+    function renderUnitNavList() {
+      const list = document.getElementById('unit-nav-list');
+      if (!list) return;
+      list.innerHTML = UNITS_META.map(m => `
+        <div class="rounded-2xl overflow-hidden border border-slate-100 bg-white">
+          <button onclick="toggleUnitSubmenu(${m.unit})"
+                  class="w-full flex items-center justify-between px-3 py-2.5 bg-gradient-to-r ${m.color} text-white font-bold text-sm cursor-pointer">
+            <span class="truncate">Unit ${m.unit}: ${m.lesson}</span>
+            <span id="uarrow-${m.unit}" class="text-xs transition-transform">▼</span>
+          </button>
+          <div id="usub-${m.unit}" class="hidden p-1.5 space-y-1 bg-slate-50">
+            ${FEATURE_MENU.map(([key, label, icon]) => `
+              <button onclick="openFeature(${m.unit}, '${key}')"
+                      class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-white hover:text-sky-600 transition cursor-pointer flex items-center gap-2">
+                <span>${icon}</span><span>${label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleUnitSubmenu(unitNum) {
+      const sub = document.getElementById(`usub-${unitNum}`);
+      const arrow = document.getElementById(`uarrow-${unitNum}`);
+      if (!sub) return;
+      sub.classList.toggle('hidden');
+      if (arrow) arrow.style.transform = sub.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function featureHeader(meta, title, icon) {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.color} text-white flex items-center justify-center text-2xl shadow">${icon}</div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Unit ${meta.unit} • ${meta.lesson} — <span class="font-hanzi">${meta.title}</span></div>
+              <h2 class="text-xl md:text-2xl font-bold text-slate-800">${title}</h2>
+            </div>
+          </div>
+          <button onclick="showDashboard()" class="px-4 py-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 font-bold text-xs text-slate-600 cursor-pointer shadow-sm">
+            ← Dashboard
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. DASHBOARD VIEW
+    // =========================================================================
+    function showDashboard() {
+      state.activeUnit = null;
+      state.activeFeature = null;
+      closeSidebarMobile();
+      const mc = document.getElementById('main-content');
+      const total = VOCAB_DB.length;
+      const done = Object.values(state.mastered).filter(Boolean).length;
+      const remaining = total - done;
+      const lastScores = Object.values(state.quizScores);
+      const avgScore = lastScores.length ? Math.round(lastScores.reduce((a, b) => a + b, 0) / lastScores.length) : 0;
+
+      mc.innerHTML = `
+        <div class="animate-fade-in space-y-6">
+          <!-- Hero Card matching Reference Image 1 -->
+          <div class="rounded-[2rem] p-6 md:p-8 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500 text-white shadow-xl border-4 border-white relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="space-y-2 text-center md:text-left">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/25 font-bold text-xs">小小中文学习乐园 • MEIHUA 4</span>
+                <h1 class="text-2xl md:text-4xl font-bold">Selamat datang di MEIHUA 4!</h1>
+                <p class="text-emerald-50 font-semibold text-sm md:text-base">Pilih unit dan mulai bermain sambil belajar Bahasa Mandarin.</p>
+                <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
+                  <span class="px-3 py-1.5 rounded-2xl bg-white/20 font-bold text-xs">📚 10 Unit</span>
+                  <span class="px-3 py-1.5 rounded-2xl bg-white/20 font-bold text-xs">✅ ${done} Hafal</span>
+                  <span class="px-3 py-1.5 rounded-2xl bg-white/20 font-bold text-xs">⏳ ${remaining} Belum</span>
+                  <span class="px-3 py-1.5 rounded-2xl bg-white/20 font-bold text-xs">🏆 Rata-rata Kuis: ${avgScore}%</span>
+                  <span class="px-3 py-1.5 rounded-2xl bg-amber-300 text-amber-950 font-bold text-xs">⭐ ${state.stars} Bintang</span>
+                </div>
+              </div>
+              <div class="w-28 h-28 rounded-full bg-amber-200 border-4 border-white shadow-lg flex items-center justify-center text-6xl shrink-0 animate-float">🦁</div>
+            </div>
+          </div>
+
+          <!-- Colorful Shortcut Grid matching Reference Image 1 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${[
+              ['vocab', 'Daftar Kosakata', 'bg-gradient-to-br from-amber-300 to-orange-400', '📖'],
+              ['flashcard', 'Flashcard 3D', 'bg-gradient-to-br from-rose-300 to-red-400', '🃏'],
+              ['writing', 'Writing Hanzi', 'bg-gradient-to-br from-sky-300 to-blue-500', '✍️'],
+              ['radical', 'Radical', 'bg-gradient-to-br from-purple-300 to-fuchsia-500', '🔍'],
+              ['quiz', 'Kuis Kosakata', 'bg-gradient-to-br from-indigo-300 to-violet-500', '🎯'],
+              ['sentence', 'Susun Kalimat', 'bg-gradient-to-br from-lime-400 to-emerald-500', '🧩'],
+              ['match', 'Pasang Kata', 'bg-gradient-to-br from-pink-300 to-rose-400', '🔗'],
+              ['vocab', 'Unit 1 Mulai', 'bg-gradient-to-br from-cyan-300 to-teal-500', '🚀'],
+            ].map(([feat, label, bg, ico]) => `
+              <button onclick="openFeature(1, '${feat}')"
+                      class="${bg} text-white rounded-3xl p-4 shadow-md border-2 border-white hover:scale-105 transition cursor-pointer flex flex-col items-center justify-center gap-1.5">
+                <span class="text-3xl drop-shadow">${ico}</span>
+                <span class="font-bold text-sm">${label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Unit Cards -->
+          <div>
+            <h2 class="text-xl font-bold text-sky-900 mb-3">Pilih Unit Pembelajaran (Unit 1 – 10)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${UNITS_META.map(m => {
+                const uVocab = VOCAB_DB.filter(v => v.unit === m.unit);
+                const uDone = uVocab.filter(v => state.mastered[v.id]).length;
+                const uPct = uVocab.length ? Math.round((uDone / uVocab.length) * 100) : 0;
+                const qScore = state.quizScores[m.unit];
+                return `
+                  <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-white hover:border-sky-200 transition flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${m.badge}">Unit ${m.unit} • ${m.lesson}</span>
+                        <span class="text-xs font-bold text-slate-400">${uVocab.length} kata</span>
+                      </div>
+                      <h3 class="font-hanzi text-2xl text-slate-800 mb-2">${m.title}</h3>
+                      <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                        <span>Hafalan: ${uDone}/${uVocab.length}</span>
+                        <span>${qScore !== undefined ? `Kuis: ${qScore}%` : `${uPct}%`}</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r ${m.color} rounded-full transition-all duration-500" style="width:${uPct}%"></div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button onclick="openFeature(${m.unit}, 'vocab')" class="flex-1 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs cursor-pointer">📖 Kata</button>
+                      <button onclick="openFeature(${m.unit}, 'flashcard')" class="flex-1 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs cursor-pointer">🃏 Card</button>
+                      <button onclick="openFeature(${m.unit}, 'writing')" class="flex-1 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs cursor-pointer">✍️ Tulis</button>
+                      <button onclick="openFeature(${m.unit}, 'quiz')" class="flex-1 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs cursor-pointer">🎯 Kuis</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. OPEN FEATURE ROUTER
+    // =========================================================================
+    function openFeature(unitNum, feature) {
+      state.activeUnit = unitNum;
+      state.activeFeature = feature;
+      closeSidebarMobile();
+      const meta = UNITS_META.find(m => m.unit === unitNum);
+      const vocab = VOCAB_DB.filter(v => v.unit === unitNum);
+      const container = document.getElementById('main-content');
+      if (!meta || !container) return;
+
+      if (feature === 'vocab') renderVocabView(container, meta, vocab);
+      else if (feature === 'flashcard') renderFlashcardView(container, meta, vocab);
+      else if (feature === 'writing') renderWritingView(container, meta, vocab);
+      else if (feature === 'quiz') renderQuizView(container, meta, vocab);
+      else if (feature === 'sentence') renderSentenceView(container, meta);
+      else if (feature === 'radical') renderRadicalView(container, meta);
+      else if (feature === 'match') renderMatchView(container, meta, vocab);
+    }
+
+    // =========================================================================
+    // 8. MENU 1 — DAFTAR KOSAKATA (词汇表)
+    // =========================================================================
+    let vocabFilterUnmastered = false;
+    let vocabSearchQuery = '';
+    let vocabCurrentList = [];
+
+    function renderVocabView(container, meta, vocab) {
+      vocabFilterUnmastered = false;
+      vocabSearchQuery = '';
+      vocabCurrentList = [...vocab];
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Daftar Kosakata (词汇表)', '📖')}
+          <div class="bg-white rounded-3xl p-4 md:p-6 shadow-md border-2 border-sky-100 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" placeholder="Cari Hanzi, Pinyin, atau arti..." oninput="onVocabSearch(this.value)"
+                     class="flex-1 min-w-[200px] px-4 py-2 rounded-2xl border-2 border-slate-200 focus:border-sky-400 outline-none text-sm font-semibold" />
+              <button onclick="toggleVocabFilter()" id="btn-vocab-filter" class="px-3.5 py-2 rounded-2xl bg-amber-100 text-amber-800 font-bold text-xs cursor-pointer">☐ Belum Hafal</button>
+              <button onclick="shuffleVocabTable()" class="px-3.5 py-2 rounded-2xl bg-sky-100 text-sky-700 font-bold text-xs cursor-pointer">🔀 Acak</button>
+              <button onclick="resetVocabOrder()" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">📋 Urut Asli</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-sky-50 text-sky-800 text-xs uppercase">
+                    <th class="p-3 rounded-tl-2xl">Hanzi</th>
+                    <th class="p-3">Pinyin</th>
+                    <th class="p-3">English</th>
+                    <th class="p-3">Indonesia</th>
+                    <th class="p-3 rounded-tr-2xl text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="vocab-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      renderVocabRows();
+    }
+
+    function renderVocabRows() {
+      const tbody = document.getElementById('vocab-tbody');
+      if (!tbody) return;
+      const q = vocabSearchQuery.toLowerCase();
+      const filtered = vocabCurrentList.filter(v => {
+        if (vocabFilterUnmastered && state.mastered[v.id]) return false;
+        if (!q) return true;
+        return v.hanzi.includes(q) || v.pinyin.toLowerCase().includes(q) || v.english.toLowerCase().includes(q) || v.indonesia.toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">Tidak ada kosakata yang cocok.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(v => {
+        const done = !!state.mastered[v.id];
+        return `
+          <tr class="border-b border-slate-100 hover:bg-sky-50/50 transition ${done ? 'bg-emerald-50/40' : ''}">
+            <td class="p-3">
+              <div class="flex items-center gap-2">
+                <button onclick="speakMandarin('${v.hanzi}')" class="p-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs cursor-pointer">🔊</button>
+                <span class="font-hanzi text-3xl text-slate-800">${v.hanzi}</span>
+              </div>
+            </td>
+            <td class="p-3 font-pinyin text-sky-700">${v.pinyin}</td>
+            <td class="p-3 font-trans text-slate-700">${v.english}</td>
+            <td class="p-3 font-trans font-bold text-slate-800">${v.indonesia}</td>
+            <td class="p-3 text-center">
+              <button onclick="toggleMastered('${v.id}')"
+                      class="px-3 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-amber-100'}">
+                ${done ? '☑ Sudah hafal' : '☐ Belum hafal'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleMastered(id) {
+      state.mastered[id] = !state.mastered[id];
+      if (state.mastered[id]) {
+        state.stars += 1;
+        playTone('success');
+        showToast('⭐ Hebat! Kosakata ditandai sudah hafal.');
+      }
+      saveState();
+      renderVocabRows();
+    }
+
+    function onVocabSearch(val) { vocabSearchQuery = val; renderVocabRows(); }
+    function toggleVocabFilter() {
+      vocabFilterUnmastered = !vocabFilterUnmastered;
+      const b = document.getElementById('btn-vocab-filter');
+      if (b) b.textContent = vocabFilterUnmastered ? '☑ Tampilkan Semua' : '☐ Belum Hafal';
+      renderVocabRows();
+    }
+    function shuffleVocabTable() { vocabCurrentList.sort(() => Math.random() - 0.5); renderVocabRows(); }
+    function resetVocabOrder() { vocabCurrentList = VOCAB_DB.filter(v => v.unit === state.activeUnit); renderVocabRows(); }
+
+    // =========================================================================
+    // 9. MENU 2 — FLASHCARD KOSAKATA (单词卡片)
+    // =========================================================================
+    let fcList = [];
+    let fcIdx = 0;
+    let fcFilterUnmastered = false;
+
+    function renderFlashcardView(container, meta, vocab) {
+      fcList = [...vocab];
+      fcIdx = 0;
+      fcFilterUnmastered = false;
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Flashcard Kosakata (单词卡片)', '🃏')}
+          <div class="max-w-md mx-auto space-y-5 text-center">
+            <div class="flex justify-between items-center text-xs font-bold text-slate-600">
+              <span id="fc-counter">Kartu 1 / ${fcList.length}</span>
+              <div class="flex gap-2">
+                <button onclick="shuffleFlashcards()" class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 cursor-pointer">🔀 Acak</button>
+                <button onclick="toggleFcUnmastered()" id="btn-fc-unmastered" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 cursor-pointer">Ulangi Belum Hafal</button>
+              </div>
+            </div>
+
+            <div class="perspective-1000 w-full h-72 cursor-pointer" onclick="flipFlashcard()">
+              <div id="fc-card" class="flip-card w-full h-full">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front bg-white rounded-[2rem] border-4 border-sky-200 shadow-xl flex flex-col items-center justify-center p-6">
+                    <button onclick="event.stopPropagation(); speakMandarin(fcList[fcIdx].hanzi)"
+                            class="mb-4 px-4 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold text-sm cursor-pointer">
+                      🔊 Dengarkan
+                    </button>
+                    <div id="fc-front-hanzi" class="font-hanzi text-7xl text-slate-800"></div>
+                    <div class="text-xs font-bold text-slate-400 mt-5">Klik kartu untuk membalik ↻</div>
+                  </div>
+                  <div class="flip-card-back bg-gradient-to-br from-amber-50 to-yellow-100 rounded-[2rem] border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center p-6 space-y-2">
+                    <div id="fc-back-pinyin" class="font-pinyin text-4xl text-sky-700"></div>
+                    <div id="fc-back-en" class="font-trans text-xl text-slate-600"></div>
+                    <div id="fc-back-id" class="font-trans text-2xl font-bold text-emerald-700"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Candy Ribbon Buttons (Reference Image 2) -->
+            <div class="flex justify-center gap-4">
+              <button onclick="markFlashcard(true)" class="candy-pill-yellow text-amber-950 font-bold px-6 py-2.5 rounded-full cursor-pointer">认识 / Hafal</button>
+              <button onclick="markFlashcard(false)" class="candy-pill-orange text-white font-bold px-6 py-2.5 rounded-full cursor-pointer">不认识 / Belum</button>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+              <button onclick="prevFlashcard()" class="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 font-bold text-slate-700 cursor-pointer shadow-sm">← Sebelumnya</button>
+              <button onclick="nextFlashcard()" class="px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-bold cursor-pointer shadow">Selanjutnya →</button>
+            </div>
+          </div>
+        </div>
+      `;
+      updateFlashcardUI();
+    }
+
+    function updateFlashcardUI() {
+      if (!fcList.length) return;
+      const item = fcList[fcIdx];
+      document.getElementById('fc-card').classList.remove('flipped');
+      document.getElementById('fc-front-hanzi').textContent = item.hanzi;
+      document.getElementById('fc-back-pinyin').textContent = item.pinyin;
+      document.getElementById('fc-back-en').textContent = item.english;
+      document.getElementById('fc-back-id').textContent = item.indonesia;
+      document.getElementById('fc-counter').textContent = `Kartu ${fcIdx + 1} / ${fcList.length}`;
+    }
+
+    function flipFlashcard() { document.getElementById('fc-card').classList.toggle('flipped'); }
+    function nextFlashcard() { fcIdx = (fcIdx + 1) % fcList.length; updateFlashcardUI(); }
+    function prevFlashcard() { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; updateFlashcardUI(); }
+    function shuffleFlashcards() { fcList.sort(() => Math.random() - 0.5); fcIdx = 0; updateFlashcardUI(); }
+    function markFlashcard(isMastered) {
+      const item = fcList[fcIdx];
+      if (!item) return;
+      state.mastered[item.id] = isMastered;
+      if (isMastered) { state.stars += 1; playTone('success'); showToast('⭐ Mantap! Sudah hafal.'); }
+      saveState();
+      nextFlashcard();
+    }
+    function toggleFcUnmastered() {
+      fcFilterUnmastered = !fcFilterUnmastered;
+      const unitVocab = VOCAB_DB.filter(v => v.unit === state.activeUnit);
+      if (fcFilterUnmastered) {
+        const rem = unitVocab.filter(v => !state.mastered[v.id]);
+        if (!rem.length) { showToast('Semua kosakata unit ini sudah hafal! 🎉'); fcFilterUnmastered = false; return; }
+        fcList = rem;
+      } else {
+        fcList = [...unitVocab];
+      }
+      fcIdx = 0;
+      const b = document.getElementById('btn-fc-unmastered');
+      if (b) b.textContent = fcFilterUnmastered ? 'Tampilkan Semua' : 'Ulangi Belum Hafal';
+      updateFlashcardUI();
+    }
+
+    // =========================================================================
+    // 10. MENU 3 — WRITING HANZI (汉字书写) WITH HANZI WRITER STROKE ANIMATION
+    // =========================================================================
+    let writeChars = [];
+    let writeIdx = 0;
+    let writeCharIdx = 0;
+    let writeLevel = 1;
+    let isDrawing = false;
+    let wCtx = null;
+    let hanziWriterInstance = null;
+    let usingFallbackCanvas = false;
+
+    function getCleanHanziChars(str) {
+      return Array.from(str).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+    }
+
+    function renderWritingView(container, meta, vocab) {
+      writeChars = vocab.slice();
+      writeIdx = 0;
+      writeCharIdx = 0;
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Writing Hanzi (汉字书写)', '✍️')}
+          <div class="bg-white rounded-3xl p-5 md:p-6 shadow-md border-2 border-emerald-200 max-w-3xl mx-auto">
+            <!-- Word Selector -->
+            <div class="flex flex-wrap gap-1.5 mb-5 justify-center">
+              ${writeChars.map((w, i) => `
+                <button onclick="selectWriteWord(${i})" id="wbtn-${i}"
+                        class="font-hanzi px-3 py-1.5 rounded-xl text-xl border-2 cursor-pointer transition
+                        ${i === 0 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-50 border-slate-200 hover:bg-emerald-50'}">
+                  ${w.hanzi}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Multi-character tabs (for words with 2+ Hanzi) -->
+            <div id="write-char-tabs" class="flex justify-center gap-2 mb-4"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Canvas / Hanzi Writer Mi-Zi-Ge -->
+              <div class="flex flex-col items-center">
+                <div class="mb-2 flex items-center gap-2">
+                  <button onclick="speakMandarin(writeChars[writeIdx].hanzi)" class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-sm cursor-pointer">🔊 <span id="write-pinyin"></span></button>
+                  <span id="write-meaning" class="font-trans text-sm font-bold text-slate-600"></span>
+                </div>
+                <div class="relative w-72 h-72 rounded-2xl border-4 border-orange-300 shadow-inner mizige-bg overflow-hidden touch-none flex items-center justify-center">
+                  <!-- Hanzi Writer Target -->
+                  <div id="hanzi-writer-target" class="relative z-10 w-[280px] h-[280px]"></div>
+
+                  <!-- Fallback Manual Drawing Canvas (shown only if offline / unavailable) -->
+                  <div id="write-guide-text" class="hidden font-hanzi absolute inset-0 flex items-center justify-center text-[150px] leading-none text-slate-300/60 select-none pointer-events-none"></div>
+                  <canvas id="write-canvas" width="288" height="288" class="hidden relative z-10 w-full h-full cursor-crosshair"></canvas>
+
+                  <!-- Cute Panda Mascot SVG holding brush (matching Reference Image 3) -->
+                  <svg viewBox="0 0 120 120" class="w-14 h-14 absolute -bottom-1 -right-1 z-20 pointer-events-none drop-shadow">
+                    <circle cx="32" cy="34" r="13" fill="#1e293b"/>
+                    <circle cx="88" cy="34" r="13" fill="#1e293b"/>
+                    <circle cx="60" cy="64" r="36" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
+                    <ellipse cx="44" cy="58" rx="9" ry="12" transform="rotate(-15 44 58)" fill="#1e293b"/>
+                    <ellipse cx="76" cy="58" rx="9" ry="12" transform="rotate(15 76 58)" fill="#1e293b"/>
+                    <circle cx="46" cy="56" r="3.5" fill="#ffffff"/>
+                    <circle cx="74" cy="56" r="3.5" fill="#ffffff"/>
+                    <ellipse cx="60" cy="70" rx="5" ry="3.5" fill="#1e293b"/>
+                    <path d="M53 77 Q60 82 67 77" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="15" y1="95" x2="55" y2="55" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                    <polygon points="15,95 6,104 20,100" fill="#1e293b"/>
+                  </svg>
+                </div>
+
+                <div id="write-status" class="mt-2 min-h-[24px] text-xs font-bold text-emerald-700 text-center"></div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-2 mt-3 justify-center">
+                  <button onclick="animateHanziStroke()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs cursor-pointer shadow">▶️ Animasi Guratan</button>
+                  <button onclick="startHanziPractice()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer shadow">✍️ Mulai Latihan</button>
+                  <button onclick="clearWriteCanvas()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">🧽 Ulangi</button>
+                  <button onclick="nextWriteWord()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer shadow">Berikutnya ➡️</button>
+                </div>
+              </div>
+
+              <!-- Level & Stroke Rules Guide -->
+              <div class="space-y-4">
+                <div>
+                  <h3 class="font-bold text-slate-700 mb-2">Pilih Tingkat Latihan:</h3>
+                  <div class="flex flex-col gap-2">
+                    <button onclick="setWriteLevel(1)" id="wlv-1" class="w-full text-left px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-800 cursor-pointer">
+                      Level 1: Menebalkan Hanzi (Panduan Jelas)
+                    </button>
+                    <button onclick="setWriteLevel(2)" id="wlv-2" class="w-full text-left px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 cursor-pointer">
+                      Level 2: Mengikuti Guratan (Petunjuk Otomatis)
+                    </button>
+                    <button onclick="setWriteLevel(3)" id="wlv-3" class="w-full text-left px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 cursor-pointer">
+                      Level 3: Menulis Tanpa Panduan
+                    </button>
+                  </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1.5 text-amber-900">
+                  <div class="font-bold text-sm">📏 Aturan Dasar Urutan Guratan (笔顺):</div>
+                  <div>1. Atas ke bawah (从上到下)</div>
+                  <div>2. Kiri ke kanan (从左到右)</div>
+                  <div>3. Horizontal sebelum vertikal (先横后竖)</div>
+                  <div>4. Bagian luar sebelum bagian dalam</div>
+                  <div>5. Tutup kotak setelah bagian dalam selesai</div>
+                </div>
+                <div class="text-center text-xs text-slate-500 font-semibold">
+                  💡 Klik <b>Animasi Guratan</b> untuk melihat contoh urutan yang benar, lalu klik <b>Mulai Latihan</b> untuk menulis ulang!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      initWriteCanvas();
+      selectWriteWord(0);
+    }
+
+    function initWriteCanvas() {
+      const canvas = document.getElementById('write-canvas');
+      if (!canvas) return;
+      wCtx = canvas.getContext('2d');
+      wCtx.strokeStyle = '#0f172a';
+      wCtx.lineWidth = 10;
+      wCtx.lineCap = 'round';
+      wCtx.lineJoin = 'round';
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
+      };
+
+      const start = (e) => { e.preventDefault(); isDrawing = true; const p = getPos(e); wCtx.beginPath(); wCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); wCtx.lineTo(p.x, p.y); wCtx.stroke(); };
+      const end = () => { isDrawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function selectWriteWord(idx) {
+      writeIdx = idx;
+      writeCharIdx = 0;
+      const item = writeChars[idx];
+      document.getElementById('write-pinyin').textContent = item.pinyin;
+      document.getElementById('write-meaning').textContent = item.indonesia;
+
+      writeChars.forEach((_, i) => {
+        const b = document.getElementById(`wbtn-${i}`);
+        if (b) {
+          b.className = i === idx
+            ? 'font-hanzi px-3 py-1.5 rounded-xl text-xl border-2 cursor-pointer transition bg-emerald-500 text-white border-emerald-600'
+            : 'font-hanzi px-3 py-1.5 rounded-xl text-xl border-2 cursor-pointer transition bg-slate-50 border-slate-200 hover:bg-emerald-50';
+        }
+      });
+
+      const chars = getCleanHanziChars(item.hanzi);
+      const tabWrap = document.getElementById('write-char-tabs');
+      if (chars.length > 1) {
+        tabWrap.innerHTML = chars.map((ch, ci) => `
+          <button onclick="selectSingleWriteChar(${ci})" id="wctab-${ci}"
+                  class="font-hanzi px-4 py-1.5 rounded-xl text-2xl border-2 cursor-pointer transition
+                  ${ci === 0 ? 'bg-sky-500 text-white border-sky-600 shadow' : 'bg-sky-50 text-sky-800 border-sky-200'}">
+            ${ch}
+          </button>
+        `).join('');
+      } else {
+        tabWrap.innerHTML = '';
+      }
+
+      loadSingleHanziWriter(chars[0] || item.hanzi[0]);
+    }
+
+    function selectSingleWriteChar(ci) {
+      writeCharIdx = ci;
+      const chars = getCleanHanziChars(writeChars[writeIdx].hanzi);
+      chars.forEach((_, i) => {
+        const t = document.getElementById(`wctab-${i}`);
+        if (t) {
+          t.className = i === ci
+            ? 'font-hanzi px-4 py-1.5 rounded-xl text-2xl border-2 cursor-pointer transition bg-sky-500 text-white border-sky-600 shadow'
+            : 'font-hanzi px-4 py-1.5 rounded-xl text-2xl border-2 cursor-pointer transition bg-sky-50 text-sky-800 border-sky-200';
+        }
+      });
+      loadSingleHanziWriter(chars[ci]);
+    }
+
+    function loadSingleHanziWriter(char) {
+      const target = document.getElementById('hanzi-writer-target');
+      const fallbackCanvas = document.getElementById('write-canvas');
+      const fallbackGuide = document.getElementById('write-guide-text');
+      const status = document.getElementById('write-status');
+      if (!target) return;
+
+      target.innerHTML = '';
+      if (fallbackGuide) fallbackGuide.textContent = char;
+      clearFallbackCanvas();
+
+      if (typeof HanziWriter !== 'undefined') {
+        try {
+          usingFallbackCanvas = false;
+          target.classList.remove('hidden');
+          if (fallbackCanvas) fallbackCanvas.classList.add('hidden');
+          if (fallbackGuide) fallbackGuide.classList.add('hidden');
+
+          hanziWriterInstance = HanziWriter.create('hanzi-writer-target', char, {
+            width: 280,
+            height: 280,
+            padding: 12,
+            showOutline: writeLevel !== 3,
+            showCharacter: false,
+            strokeAnimationSpeed: 1,
+            delayBetweenStrokes: 250,
+            strokeColor: '#0f172a',
+            radicalColor: '#0284c7',
+            outlineColor: writeLevel === 1 ? '#cbd5e1' : '#e2e8f0',
+            drawingColor: '#059669',
+            drawingWidth: 16,
+            showHintAfterMisses: writeLevel === 3 ? 4 : 1,
+            onLoadCharDataError: () => {
+              activateFallbackCanvas(char);
+            }
+          });
+          if (status) status.textContent = '✨ Animasi urutan guratan siap! Klik "Animasi Guratan".';
+          hanziWriterInstance.animateCharacter();
+        } catch (err) {
+          activateFallbackCanvas(char);
+        }
+      } else {
+        activateFallbackCanvas(char);
+      }
+    }
+
+    function activateFallbackCanvas(char) {
+      usingFallbackCanvas = true;
+      const target = document.getElementById('hanzi-writer-target');
+      const fallbackCanvas = document.getElementById('write-canvas');
+      const fallbackGuide = document.getElementById('write-guide-text');
+      const status = document.getElementById('write-status');
+      if (target) target.classList.add('hidden');
+      if (fallbackCanvas) fallbackCanvas.classList.remove('hidden');
+      if (fallbackGuide) {
+        fallbackGuide.classList.remove('hidden');
+        fallbackGuide.textContent = char;
+        fallbackGuide.style.opacity = writeLevel === 1 ? '0.55' : writeLevel === 2 ? '0.2' : '0';
+      }
+      if (status) status.textContent = 'Mode offline: Gunakan area latihan untuk menebalkan Hanzi.';
+    }
+
+    function animateHanziStroke() {
+      const status = document.getElementById('write-status');
+      if (!usingFallbackCanvas && hanziWriterInstance) {
+        if (status) status.textContent = '▶️ Memutar animasi urutan guratan (笔顺)...';
+        hanziWriterInstance.animateCharacter({
+          onComplete: () => {
+            if (status) status.textContent = '✅ Selesai! Sekarang klik "Mulai Latihan" untuk mencoba.';
+          }
+        });
+      } else {
+        showToast('Animasi guratan membutuhkan koneksi internet.');
+      }
+    }
+
+    function startHanziPractice() {
+      const status = document.getElementById('write-status');
+      if (!usingFallbackCanvas && hanziWriterInstance) {
+        if (status) status.textContent = '✍️ Ayo tulis mengikuti urutan guratan yang benar!';
+        hanziWriterInstance.quiz({
+          onMistake: () => {
+            playTone('wrong');
+            if (status) status.textContent = '⚠️ Urutan/arah belum tepat, coba perhatikan petunjuk!';
+          },
+          onCorrectStroke: () => {
+            playTone('success');
+          },
+          onComplete: () => {
+            state.stars += 1;
+            saveState();
+            launchConfetti();
+            if (status) status.textContent = '🎉 Hebat! Kamu menulis semua guratan dengan benar! (+1 ⭐)';
+          }
+        });
+      } else {
+        clearFallbackCanvas();
+        if (status) status.textContent = '✍️ Silakan tulis di kotak Mi-Zi-Ge.';
+      }
+    }
+
+    function setWriteLevel(lv) {
+      writeLevel = lv;
+      [1, 2, 3].forEach(i => {
+        const b = document.getElementById(`wlv-${i}`);
+        if (b) {
+          b.className = i === lv
+            ? 'w-full text-left px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-800 cursor-pointer'
+            : 'w-full text-left px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 cursor-pointer';
+        }
+      });
+      const chars = getCleanHanziChars(writeChars[writeIdx].hanzi);
+      loadSingleHanziWriter(chars[writeCharIdx] || chars[0]);
+    }
+
+    function clearFallbackCanvas() {
+      const c = document.getElementById('write-canvas');
+      if (c && wCtx) wCtx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function clearWriteCanvas() {
+      if (!usingFallbackCanvas && hanziWriterInstance) {
+        startHanziPractice();
+      } else {
+        clearFallbackCanvas();
+      }
+    }
+
+    function nextWriteWord() {
+      selectWriteWord((writeIdx + 1) % writeChars.length);
+    }
+
+    // =========================================================================
+    // 11. MENU 4 — KUIS KOSAKATA (词汇测验) 6 MODE A-F
+    // =========================================================================
+    let quizState = { mode: 'A', questions: [], idx: 0, correct: 0, wrongItems: [], unit: 1 };
+
+    function renderQuizView(container, meta, vocab) {
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Kuis Kosakata (词汇测验)', '🎯')}
+          <div id="quiz-body" class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-100 max-w-2xl mx-auto text-center">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Pilih Mode Kuis Unit ${meta.unit}</h3>
+            <p class="text-sm text-slate-500 font-semibold mb-5">Semua ${vocab.length} kosakata akan diuji secara acak!</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${[
+                ['A', 'Hanzi → Pinyin'],
+                ['B', 'Pinyin → Hanzi'],
+                ['C', 'Hanzi → Arti'],
+                ['D', 'Arti → Hanzi'],
+                ['E', 'Pinyin → Arti'],
+                ['F', 'Arti → Pinyin'],
+              ].map(([k, lbl]) => `
+                <button onclick="startQuiz(${meta.unit}, '${k}')"
+                        class="btn-candy py-3.5 px-4 bg-gradient-to-r ${meta.color} text-white font-bold text-base cursor-pointer">
+                  Mode ${k}: ${lbl}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz(unitNum, mode) {
+      const vocab = VOCAB_DB.filter(v => v.unit === unitNum);
+      const shuffled = [...vocab].sort(() => Math.random() - 0.5);
+      quizState = { mode, questions: shuffled, idx: 0, correct: 0, wrongItems: [], unit: unitNum };
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const body = document.getElementById('quiz-body');
+      const { questions, idx, mode, unit } = quizState;
+      if (idx >= questions.length) {
+        const total = questions.length;
+        const pct = Math.round((quizState.correct / total) * 100);
+        state.quizScores[unit] = pct;
+        if (pct >= 80) { state.stars += 3; launchConfetti(); }
+        saveState();
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="text-6xl">${pct >= 80 ? '🏆' : pct >= 60 ? '⭐' : '💪'}</div>
+            <h3 class="text-2xl font-bold text-slate-800">${pct >= 80 ? 'Hebat Sekali!' : 'Terus Semangat!'}</h3>
+            <div class="text-4xl font-bold text-sky-600">${pct}%</div>
+            <div class="flex justify-center gap-4 text-sm font-bold">
+              <span class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700">Benar: ${quizState.correct}</span>
+              <span class="px-4 py-1.5 rounded-full bg-rose-100 text-rose-700">Salah: ${total - quizState.correct}</span>
+            </div>
+            ${quizState.wrongItems.length ? `
+              <div class="text-left p-4 rounded-2xl bg-amber-50 border border-amber-200 mt-4">
+                <div class="font-bold text-amber-800 text-sm mb-2">Kosakata yang perlu diulang:</div>
+                <div class="flex flex-wrap gap-2">
+                  ${quizState.wrongItems.map(w => `<span class="px-3 py-1 rounded-xl bg-white text-sm font-bold"><span class="font-hanzi">${w.hanzi}</span> (${w.pinyin}) = ${w.indonesia}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <button onclick="openFeature(${unit}, 'quiz')" class="btn-candy bg-sky-500 text-white font-bold px-8 py-3 cursor-pointer mt-2">🔄 Ulangi Kuis</button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = questions[idx];
+      const allUnit = VOCAB_DB.filter(v => v.unit === unit);
+      let promptText = '', promptClass = '', getOptText = (o) => o.pinyin;
+      if (mode === 'A') { promptText = q.hanzi; promptClass = 'font-hanzi text-6xl'; getOptText = o => o.pinyin; }
+      else if (mode === 'B') { promptText = q.pinyin; promptClass = 'font-pinyin text-4xl text-sky-600'; getOptText = o => o.hanzi; }
+      else if (mode === 'C') { promptText = q.hanzi; promptClass = 'font-hanzi text-6xl'; getOptText = o => o.indonesia; }
+      else if (mode === 'D') { promptText = q.indonesia; promptClass = 'font-trans text-3xl text-emerald-700'; getOptText = o => o.hanzi; }
+      else if (mode === 'E') { promptText = q.pinyin; promptClass = 'font-pinyin text-4xl text-sky-600'; getOptText = o => o.indonesia; }
+      else if (mode === 'F') { promptText = q.indonesia; promptClass = 'font-trans text-3xl text-emerald-700'; getOptText = o => o.pinyin; }
+
+      const distractors = allUnit.filter(v => v.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+      body.innerHTML = `
+        <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-4">
+          <span>Mode ${mode}</span>
+          <span>Soal ${idx + 1} / ${questions.length}</span>
+        </div>
+        <div class="py-6 mb-4 rounded-3xl bg-sky-50 border-2 border-sky-100">
+          <div class="${promptClass}">${promptText}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-options">
+          ${options.map(opt => `
+            <button onclick="answerQuiz('${opt.id}', '${q.id}', this)"
+                    class="py-4 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 font-bold text-lg cursor-pointer transition ${mode === 'B' || mode === 'D' ? 'font-hanzi text-3xl' : ''}">
+              ${getOptText(opt)}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quiz-feedback" class="mt-4 min-h-[32px] font-bold text-base"></div>
+      `;
+    }
+
+    function answerQuiz(chosenId, correctId, btn) {
+      const q = quizState.questions[quizState.idx];
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach(b => b.disabled = true);
+      const fb = document.getElementById('quiz-feedback');
+      if (chosenId === correctId) {
+        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        quizState.correct += 1;
+        state.stars += 1;
+        playTone('success');
+        fb.innerHTML = `<span class="text-emerald-600">⭐ Hebat! Jawaban benar: <span class="font-hanzi">${q.hanzi}</span> (${q.pinyin})</span>`;
+      } else {
+        btn.classList.add('bg-rose-400', 'text-white', 'border-rose-500');
+        quizState.wrongItems.push(q);
+        playTone('wrong');
+        fb.innerHTML = `<span class="text-rose-600">Jawaban yang benar: <span class="font-hanzi">${q.hanzi}</span> (${q.pinyin}) — ${q.indonesia}</span>`;
+      }
+      saveState();
+      setTimeout(() => { quizState.idx += 1; renderQuizQuestion(); }, 1100);
+    }
+
+    // =========================================================================
+    // 12. MENU 5 — MELENGKAPI KALIMAT (完成句子)
+    // =========================================================================
+    let selectedSentenceCard = null;
+
+    function renderSentenceView(container, meta) {
+      const items = SENTENCE_DATA[meta.unit] || [];
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Melengkapi Kalimat (完成句子)', '🧩')}
+          <div class="sky-meadow-bg rounded-3xl p-4 md:p-6 shadow-inner">
+          <div class="space-y-4 max-w-3xl mx-auto">
+            ${items.map((it, idx) => `
+              <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 shadow-md border-4 border-amber-200">
+                <div class="font-hanzi text-2xl sm:text-3xl text-slate-800 mb-4 flex flex-wrap items-center gap-2">
+                  <span>${idx + 1}.</span>
+                  <span>${it.q.replace('______', `<span id="slot-${idx}" onclick="placeSentenceCard(${idx}, '${it.blank}')"
+                    ondragover="event.preventDefault()" ondrop="dropSentenceCard(event, ${idx}, '${it.blank}')"
+                    class="inline-flex items-center justify-center min-w-[90px] px-3 py-1 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50 text-sky-700 cursor-pointer">?</span>`)}</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-2">
+                  ${[...it.options].sort(() => Math.random() - 0.5).map(opt => `
+                    <button draggable="true" ondragstart="event.dataTransfer.setData('text', '${opt}')"
+                            onclick="selectSentenceCard(this, '${opt}')"
+                            class="font-hanzi text-xl px-4 py-2 rounded-2xl bg-gradient-to-b from-amber-200 to-amber-300 hover:brightness-105 text-amber-950 border-2 border-amber-400 font-bold cursor-pointer transition shadow-sm">
+                      🔊 ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="sfb-${idx}" class="text-sm font-bold mt-2"></div>
+              </div>
+            `).join('')}
+            <div class="text-center text-xs text-slate-700 bg-white/80 rounded-full py-1.5 px-4 inline-block mx-auto font-bold">
+              💡 Tip: Seret (drag & drop) kartu ke kotak kosong, atau ketuk kartu lalu ketuk kotak kosong!
+            </div>
+          </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSentenceCard(btn, text) {
+      document.querySelectorAll('.drag-selected').forEach(el => el.classList.remove('drag-selected'));
+      btn.classList.add('drag-selected');
+      selectedSentenceCard = text;
+    }
+
+    function dropSentenceCard(e, idx, correct) {
+      e.preventDefault();
+      const val = e.dataTransfer.getData('text');
+      checkSentenceAnswer(idx, val, correct);
+    }
+
+    function placeSentenceCard(idx, correct) {
+      if (!selectedSentenceCard) { showToast('Pilih salah satu kartu kata dulu!'); return; }
+      checkSentenceAnswer(idx, selectedSentenceCard, correct);
+      selectedSentenceCard = null;
+      document.querySelectorAll('.drag-selected').forEach(el => el.classList.remove('drag-selected'));
+    }
+
+    function checkSentenceAnswer(idx, chosen, correct) {
+      const slot = document.getElementById(`slot-${idx}`);
+      const fb = document.getElementById(`sfb-${idx}`);
+      slot.textContent = chosen;
+      if (chosen === correct) {
+        slot.className = 'inline-flex items-center justify-center min-w-[90px] px-3 py-1 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-800';
+        fb.innerHTML = `<span class="text-emerald-600">✅ Benar sekali! Hebat!</span>`;
+        state.stars += 1;
+        playTone('success');
+        saveState();
+      } else {
+        slot.className = 'inline-flex items-center justify-center min-w-[90px] px-3 py-1 rounded-2xl border-2 border-rose-400 bg-rose-100 text-rose-800';
+        fb.innerHTML = `<span class="text-rose-600">❌ Belum tepat, coba lagi!</span>`;
+        playTone('wrong');
+      }
+    }
+
+    // =========================================================================
+    // 13. MENU 6 — RADICAL (部首学习)
+    // =========================================================================
+    function renderRadicalView(container, meta) {
+      const list = RADICAL_DATA[meta.unit] || [];
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Radical Hanzi (部首学习)', '🔍')}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.map(r => `
+              <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-purple-100 text-center space-y-3">
+                <div class="flex items-center justify-center gap-4">
+                  <div class="font-hanzi text-6xl text-slate-800">${r.char}</div>
+                  <div class="text-2xl font-bold text-purple-400">=</div>
+                  <div class="flex items-center gap-2">
+                    ${r.parts.map(p => `
+                      <span class="font-hanzi text-4xl px-3 py-1 rounded-2xl ${p === r.radical ? 'bg-purple-200 text-purple-900 ring-2 ring-purple-400' : 'bg-slate-100 text-slate-700'}">${p}</span>
+                    `).join('<span>+</span>')}
+                  </div>
+                </div>
+                <div class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-xs">
+                  Radikal: <span class="font-hanzi text-base">${r.radical}</span> • ${r.name}
+                </div>
+                <p class="text-sm text-slate-600 font-semibold">${r.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 14. MENU 7 — PASANG KATA (词语配对)
+    // =========================================================================
+    let matchSelectedLeft = null;
+    let matchSolvedCount = 0;
+    let matchPairs = [];
+
+    function renderMatchView(container, meta, vocab) {
+      const multiChar = vocab.filter(v => v.hanzi.length === 2 && !v.hanzi.includes('（'));
+      matchPairs = multiChar.slice(0, 6);
+      matchSelectedLeft = null;
+      matchSolvedCount = 0;
+
+      if (!matchPairs.length) {
+        container.innerHTML = `${featureHeader(meta, 'Pasang Kata (词语配对)', '🔗')}
+          <div class="bg-white rounded-3xl p-8 text-center shadow">Belum ada kata 2 karakter di unit ini.</div>`;
+        return;
+      }
+
+      const rightChars = [...matchPairs].map((p, i) => ({ char: p.hanzi[1], idx: i })).sort(() => Math.random() - 0.5);
+      container.innerHTML = `
+        <div class="animate-fade-in">
+          ${featureHeader(meta, 'Pasang Kata (词语配对)', '🔗')}
+          <div class="sky-meadow-bg rounded-3xl p-4 md:p-6 shadow-inner">
+          <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-md border-4 border-sky-200 max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-4">
+              <p class="text-sm font-bold text-slate-600">Pilih karakter kiri lalu pasangkan dengan karakter kanan!</p>
+              <button onclick="openFeature(${meta.unit}, 'match')" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700 font-bold text-xs cursor-pointer">🔀 Acak Ulang</button>
+            </div>
+            <div class="grid grid-cols-2 gap-8">
+              <div class="space-y-3">
+                ${matchPairs.map((p, i) => `
+                  <button id="ml-${i}" onclick="selectMatchLeft(${i})"
+                          class="font-hanzi text-4xl w-full py-3 rounded-2xl bg-yellow-100 hover:bg-yellow-200 text-amber-900 border-2 border-yellow-300 shadow cursor-pointer transition">
+                    ${p.hanzi[0]}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="space-y-3">
+                ${rightChars.map(r => `
+                  <button id="mr-${r.idx}" onclick="selectMatchRight(${r.idx})"
+                          class="font-hanzi text-4xl w-full py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 shadow cursor-pointer transition">
+                    ${r.char}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div id="match-result" class="mt-5 text-center font-bold text-lg text-emerald-600"></div>
+          </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMatchLeft(idx) {
+      matchSelectedLeft = idx;
+      document.querySelectorAll('[id^="ml-"]').forEach(b => b.classList.remove('ring-4', 'ring-orange-400'));
+      const btn = document.getElementById(`ml-${idx}`);
+      if (btn && !btn.disabled) btn.classList.add('ring-4', 'ring-orange-400');
+    }
+
+    function selectMatchRight(idx) {
+      if (matchSelectedLeft === null) { showToast('Pilih huruf di kolom kiri dulu!'); return; }
+      const leftWord = matchPairs[matchSelectedLeft].hanzi;
+      const rightChar = matchPairs[idx].hanzi[1];
+      if (leftWord[1] === rightChar) {
+        const lBtn = document.getElementById(`ml-${matchSelectedLeft}`);
+        const rBtn = document.getElementById(`mr-${idx}`);
+        lBtn.disabled = true; rBtn.disabled = true;
+        lBtn.className = 'font-hanzi text-4xl w-full py-3 rounded-2xl bg-emerald-400 text-white border-2 border-emerald-500';
+        rBtn.className = 'font-hanzi text-4xl w-full py-3 rounded-2xl bg-emerald-400 text-white border-2 border-emerald-500';
+        matchSelectedLeft = null;
+        matchSolvedCount += 1;
+        state.stars += 1;
+        playTone('success');
+        speakMandarin(leftWord);
+        saveState();
+        if (matchSolvedCount === matchPairs.length) {
+          launchConfetti();
+          document.getElementById('match-result').textContent = '🎉 Semua pasangan benar! Hebat sekali!';
+        }
+      } else {
+        playTone('wrong');
+        showToast('Belum cocok, coba lagi ya!');
+      }
+    }
+
+    // =========================================================================
+    // 15. RESET MODAL
+    // =========================================================================
+    function openResetModal() {
+      const m = document.getElementById('custom-modal');
+      document.getElementById('modal-icon').textContent = '🗑️';
+      document.getElementById('modal-title').textContent = 'Reset Progress?';
+      document.getElementById('modal-message').textContent = 'Semua checklist hafalan, nilai kuis, dan bintang akan dihapus.';
+      document.getElementById('modal-actions').innerHTML = `
+        <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">Batal</button>
+        <button onclick="confirmReset()" class="px-5 py-2 rounded-xl bg-rose-500 text-white font-bold cursor-pointer">Ya, Reset</button>
+      `;
+      m.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.mastered = {};
+      state.quizScores = {};
+      state.stars = 0;
+      saveState();
+      closeModal();
+      showDashboard();
+      showToast('Progress belajar telah direset.');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('btn-sound-toggle').textContent = state.soundOn ? '🔊 Suara ON' : '🔇 Suara OFF';
+      document.getElementById('speech-rate').value = String(state.speechRate || 0.9);
+    });
+  </script>
+</body>
+</html>
